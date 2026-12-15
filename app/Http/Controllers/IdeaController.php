@@ -4,6 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\IdeaRequest;
 use App\Models\Idea;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+
+use function redirect;
+use function request;
+use function view;
 
 class IdeaController extends Controller
 {
@@ -12,10 +18,15 @@ class IdeaController extends Controller
      */
     public function index()
     {
-        $ideas = Idea::all();
+
+        // $ideas = Auth::user()->ideas;
+
+        // $ideas = Idea::query()->where([
+        //     'user_id' => Auth::id(),
+        // ])->get();
 
         return view('ideas.index', [
-            'ideas' => $ideas,
+            'ideas' => Auth::user()->ideas,
         ]);
     }
 
@@ -24,6 +35,8 @@ class IdeaController extends Controller
      */
     public function create()
     {
+        // Gate::authorize('create', Idea::class);
+
         return view('ideas.create');
     }
 
@@ -37,7 +50,8 @@ class IdeaController extends Controller
         //     'descriptions' => ['required', 'min:10']
         // ]);
 
-        Idea::create([
+        $user = Auth::user();
+        $user->ideas()->create([
             'descriptions' => request('descriptions'),
             'state' => 'pending',
         ]);
@@ -50,6 +64,11 @@ class IdeaController extends Controller
      */
     public function show(Idea $idea)
     {
+        Gate::authorize('update', $idea);
+        // if (Auth::user()->cannot('update', $idea)) {
+        //     dd('Not authorized');
+        // }
+
         return view('ideas.show', [
             'idea' => $idea,
         ]);
@@ -60,6 +79,8 @@ class IdeaController extends Controller
      */
     public function edit(Idea $idea)
     {
+        Gate::authorize('update', $idea);
+
         return view('ideas.edit', [
             'idea' => $idea,
         ]);
@@ -70,6 +91,8 @@ class IdeaController extends Controller
      */
     public function update(IdeaRequest $request, Idea $idea)
     {
+        Gate::authorize('update', $idea);
+
         $idea->update([
             'descriptions' => request('descriptions'),
         ]);
@@ -82,6 +105,8 @@ class IdeaController extends Controller
      */
     public function destroy(Idea $idea)
     {
+        Gate::authorize('update', $idea);
+
         $idea->delete();
 
         return redirect('/ideas');

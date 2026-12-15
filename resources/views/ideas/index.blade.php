@@ -36,10 +36,10 @@
 
         </div>
     @else
-        <p>No Ideas Yet. <a href="/ideas/create" class="underline">Create a new one</a></p>
+        <p>No Ideas Yet. </p>
     @endif
 
-
+    <p class="mt-6"><a href="/ideas/create" class="underline">Create a new one</a></p>
 
     {{-- @forelse ($tasks as $task)  
         <li>{{ $task }}</li>
